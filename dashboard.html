@@ -3,78 +3,135 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Dashboard - Eduherst</title>
+  <title>Eduherst Program</title>
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="dashboard.css">
 </head>
 <body class="halaman-dashboard">
   <main class="kartu lebar">
 
-    <!-- Kepala: salam + tombol keluar (id dipakai oleh script.js) -->
-    <header class="kepala">
-      <div>
-        <h1 id="salam">Halo</h1>
-        <p class="sub">Kelola data siswa Eduherst di sini.</p>
-      </div>
-      <button type="button" id="tombolKeluar" class="keluar">Keluar</button>
-    </header>
-
-    <!-- Ringkasan -->
-    <section class="ringkasan" aria-label="Ringkasan data">
-      <div class="kotak"><span class="angka" id="statTotal">0</span><span class="label">Total siswa</span></div>
-      <div class="kotak"><span class="angka" id="statRata">0</span><span class="label">Rata-rata nilai</span></div>
-      <div class="kotak"><span class="angka" id="statLulus">0</span><span class="label">Lulus (nilai 75+)</span></div>
-    </section>
-
-    <!-- Form tambah data -->
-    <section aria-labelledby="judulTambah">
-      <h2 id="judulTambah">Tambah siswa</h2>
-      <p id="pesanForm" class="galat" role="alert" hidden></p>
-      <form id="formSiswa" class="form-baris" novalidate>
+    <section id="app">
+      <header class="kepala top">
         <div>
-          <label for="nama">Nama</label>
-          <input id="nama" maxlength="60" required>
+          <h1>Selamat Datang di Eduherst Program</h1>
+          <p class="sub">Program pembelajaran lingkungan tentang pengelolaan sampah dan pengembangan lingkungan yang sehat. Centang pelajaran yang sudah selesai.</p>
         </div>
-        <div>
-          <label for="kelas">Kelas</label>
-          <input id="kelas" maxlength="20" placeholder="contoh: X-A" required>
-        </div>
-        <div>
-          <label for="nilai">Nilai (0-100)</label>
-          <input id="nilai" type="number" min="0" max="100" inputmode="numeric" required>
-        </div>
-        <button type="submit" class="utama tambah">Tambah</button>
-      </form>
-    </section>
+      </header>
 
-    <!-- Tabel data -->
-    <section aria-labelledby="judulData">
-      <div class="baris-judul">
-        <h2 id="judulData">Daftar siswa</h2>
-        <input id="cari" type="search" placeholder="Cari nama atau kelas" aria-label="Cari siswa">
+      <div class="prog">
+        <strong id="pt">0 dari 0 pelajaran selesai</strong>
+        <div class="bar"><i id="pb"></i></div>
       </div>
 
-      <div class="gulir">
-        <table>
-          <thead>
-            <tr>
-              <th>No</th>
-              <th>Nama</th>
-              <th>Kelas</th>
-              <th>Nilai</th>
-              <th>Status</th>
-              <th><span class="sr">Aksi</span></th>
-            </tr>
-          </thead>
-          <tbody id="isiTabel"></tbody>
-        </table>
-      </div>
-      <p id="kosong" class="kosong" hidden>Belum ada data yang cocok.</p>
+      <div id="mods"></div>
+
+      <p class="src">Program ini dilaksanakan oleh komunitas individu dan tidak berkaitan dengan pemerintah. Cek informasi terbaru di situs resmi kementerian lingkungan hidup sebelum mengambil keputusan.</p>
     </section>
 
   </main>
 
-  <script src="script.js"></script>
-  <script src="dashboard.js"></script>
+  <script>
+    const MODS = [
+      {
+        t: "Mulai dari hal kecil",
+        d: "Mulai dari masalah nyata di sekitarmu.",
+        l: [
+          "Mengenali sampah yang ada di lingkungan",
+          "Memisahkan sampah yang bisa diolah dan yang tidak bisa"
+        ]
+      },
+      {
+        t: "Menyusun rencana",
+        d: "Rencana proyek tentang sampah.",
+        l: [
+          "Menyusun rencana proyek",
+          "Memilih proyek sampah yang cocok dengan kebutuhan lingkungan",
+          "Mengenal Pengolahan Sampah menjadi Energi Listrik (PSEL)"
+        ]
+      },
+      {
+        t: "Membedakan sampah organik, non-organik, dan B3",
+        d: "Sampah yang bisa dikelola.",
+        l: [
+          "Memisahkan sampah yang bisa dikelola dan yang tidak",
+          "Memanfaatkan sampah non-organik untuk kerajinan"
+        ]
+      },
+      {
+        t: "Pemasaran dan penjualan produk",
+        d: "Produk bagus perlu bisa ditemukan pembeli.",
+        l: [
+          "Membuat produk dari sampah lalu menjualnya",
+          "Memotret produk hasil olahan sampah",
+          "Mengumpulkan ulasan pembeli sebagai bahan belajar berikutnya"
+        ]
+      }
+    ];
+
+    const KEY = "edu_prog";
+
+    function baca() {
+      try {
+        const v = localStorage.getItem(KEY);
+        return v ? JSON.parse(v) : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function simpan(data) {
+      try {
+        localStorage.setItem(KEY, JSON.stringify(data));
+      } catch (e) {}
+    }
+
+    const done = baca();
+    const box = document.getElementById("mods");
+    const total = MODS.reduce((n, m) => n + m.l.length, 0);
+
+    function perbarui() {
+      const n = Object.values(done).filter(Boolean).length;
+      document.getElementById("pt").textContent = n + " dari " + total + " pelajaran selesai";
+      document.getElementById("pb").style.width = (total ? n / total * 100 : 0) + "%";
+    }
+
+    MODS.forEach((m, i) => {
+      const s = document.createElement("article");
+      s.className = "mod";
+
+      const h = document.createElement("h2");
+      h.textContent = m.t;
+
+      const p = document.createElement("p");
+      p.className = "d";
+      p.textContent = m.d;
+
+      const ul = document.createElement("ul");
+
+      m.l.forEach((teks, j) => {
+        const id = i + "-" + j;
+        const li = document.createElement("li");
+        const lb = document.createElement("label");
+        const c = document.createElement("input");
+        c.type = "checkbox";
+        c.checked = !!done[id];
+        c.onchange = () => {
+          done[id] = c.checked;
+          simpan(done);
+          perbarui();
+        };
+        const sp = document.createElement("span");
+        sp.textContent = teks;
+        lb.append(c, sp);
+        li.append(lb);
+        ul.append(li);
+      });
+
+      s.append(h, p, ul);
+      box.append(s);
+    });
+
+    perbarui();
+  </script>
 </body>
 </html>
